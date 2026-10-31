@@ -9,6 +9,7 @@ This file is automatically loaded by AI agents working in this workspace (`thurs
 - **Don't Assume — Ask & Offer Counterpoints**: When requirements or design choices have trade-offs, ask clarifying questions and proactively offer constructive counterpoints or stronger architectural alternatives rather than blindly agreeing.
 - **Team Readiness (James, Greg, & John)**: Maintain clear `README.md` documentation and strict modular boundaries so teammates (**Greg** and **John**) can understand the structure and add minigames or shared mechanics without causing Git merge conflicts.
 - **Keep `AGENTS.md` & `README.md` Updated**: Whenever architectural decisions or folder structures evolve, update `AGENTS.md` and the relevant `README.md` files immediately.
+- **Pair New Architecture with CI Validation**: Whenever we introduce or evolve an architectural system, folder boundary, or contract, proactively ask whether we should add an automated GitHub Actions validation check alongside it.
 
 ## 2. Folder Structure & Dependency Flow
 
@@ -27,9 +28,16 @@ We use a **Hybrid Modular Architecture** where minigames are self-contained fold
 - `shared/` -> may depend on `core/`, **never** on `minigames/`.
 - Minigames must **never** import files from another minigame's folder. If two minigames need the same object, extract it to `res://shared/`.
 
-## 3. Technical Standards
+## 3. Technical Standards & CI Validation
 
-- **Engine**: Godot 4 (`project.godot` at repository root)
+- **Engine**: Godot 4 (`4.7.2.stable`, `project.godot` at repository root)
 - **Language**: GDScript with static typing (`var speed: float = 100.0`, `func _ready() -> void:`)
 - **Main Entry Scene**: `res://ui/main_menu/menu.tscn`
-- **Local Tooling (`addons/godot_ai/`)**: Ignored in `.gitignore` so teammates aren't forced onto the same AI plugin version. Avoid committing `addons/godot_ai` references in `project.godot` when preparing shared commits.
+- **GitHub Actions CI (`.github/workflows/ci.yml`)**:
+  - Automatically validates on every push/PR to `main` that:
+    1. `project.godot` does not contain local-only `addons/godot_ai` references.
+    2. `core/` and `shared/` never reference `res://minigames/`, and no minigame references another minigame's folder.
+    3. Every folder under `res://minigames/<game_name>/` has a valid `minigame.tres` with a unique `id` and valid `main_scene_path`.
+- **Addons Policy (`res://addons/`)**:
+  - **Shared Team Addons** (e.g., gameplay libraries, camera/input tools, test frameworks): Committed directly into `res://addons/<addon_name>/` AND enabled in `project.godot` so teammates get them automatically via `git pull`.
+  - **Local AI Tooling (`addons/godot_ai/`)**: Ignored in `.gitignore` so teammates aren't forced onto the same AI plugin version. Avoid committing `addons/godot_ai` references in `project.godot`.
