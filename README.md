@@ -1,2 +1,53 @@
-# thursday-with-the-pals
+# Thursday with the Pals
 
+A multiplayer party game built in **Godot 4** by James, Greg, and John.
+
+---
+
+## Project Architecture & Folder Structure
+
+To keep development smooth and prevent Git merge conflicts when multiple people work at the same time, the codebase is split into **isolated feature folders** that can depend on **shared reusable components**:
+
+```text
+res://
+├── core/                  # Framework contracts, registries, and global managers
+│   ├── minigame_data.gd   # Resource schema for minigame metadata (players, teams, active flag)
+│   ├── minigame_base.gd   # Base class for minigame root nodes (lifecycle & results signal)
+│   └── minigame_registry.gd # Auto-discovers minigames without a central hardcoded list
+├── ui/                    # Global UI screens (Main Menu, lobbies, scoreboards)
+│   └── main_menu/         # Starting menu & options screen
+├── shared/                # Reusable gameplay mechanics & entities (bullets, hitboxes, timers)
+└── minigames/             # Self-contained minigames (1 subfolder per minigame)
+```
+
+### Dependency Rule (One-Way Flow)
+* **`minigames/<game_name>/`** CAN use anything from `core/` and `shared/`.
+* **`shared/`** and **`core/`** MUST NEVER depend on anything inside a specific `minigames/<game_name>/` folder.
+* Minigames must never depend on other minigames. If two minigames need the same mechanic (e.g., a projectile or knockback component), promote it to `shared/`!
+
+---
+
+## Quick Start for Teammates (Greg & John)
+
+1. **Adding a New Minigame**:
+   * Create a new folder inside [`minigames/`](./minigames/README.md) (e.g., `res://minigames/lava_dodge/`).
+   * Create a `minigame.tres` resource of type [`MinigameData`](./core/minigame_data.gd) inside your folder.
+   * Extend [`MinigameBase`](./core/minigame_base.gd) on your minigame's root scene node.
+   * Because [`MinigameRegistry`](./core/minigame_registry.gd) auto-scans `res://minigames/*/minigame.tres`, you **never** have to edit a shared registry file—meaning zero Git merge conflicts!
+   * Read the full step-by-step guide in [`minigames/README.md`](./minigames/README.md).
+
+2. **Adding or Using Shared Mechanics**:
+   * Check [`shared/README.md`](./shared/README.md) before building generic items like bullets, pickups, or health components.
+
+---
+
+## Local Editor & AI Tooling Setup (`addons/godot_ai/`)
+
+We **do not** commit `addons/godot_ai/` or `godot-ai-LICENSE.txt` to Git (they are in `.gitignore`) because each person may use different AI tools or plugin versions.
+
+* **If you use the Godot AI / MCP plugin**:
+  1. Install or copy your version of `godot_ai` into `res://addons/godot_ai/`.
+  2. In Godot, go to **Project -> Project Settings -> Plugins** and enable **Godot AI** (this will also automatically register the `_mcp_game_helper` autoload).
+* **If you do NOT use `godot_ai`**:
+  * You don't need to install anything!
+  * **Git Tip**: Before committing `project.godot`, make sure not to commit local-only `addons/godot_ai` lines (`_mcp_game_helper` under `[autoload]` or `res://addons/godot_ai/plugin.cfg` under `[editor_plugins]`), or uncheck those lines when staging `project.godot` so teammates without the plugin don't get missing-script warnings on startup.
