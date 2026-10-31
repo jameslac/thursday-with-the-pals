@@ -67,6 +67,7 @@ We **do not** commit `addons/godot_ai/` or `godot-ai-LICENSE.txt` to Git (they a
 Every Pull Request automatically runs two GitHub Actions workflows:
 1. **[`ci.yml`](./.github/workflows/ci.yml)**: Verifies modular folder boundaries (`core/`, `shared/`, `minigames/`), `minigame.tres` contracts, and `project.godot` cleanliness.
 2. **[`ai-review.yml`](./.github/workflows/ai-review.yml)** (powered by [`.github/scripts/ai_pr_reviewer.py`](./.github/scripts/ai_pr_reviewer.py)):
-   * Scans the entire repository alongside the PR diff on every push to an open PR.
+   * Skips Draft PRs while work is in progress, and automatically runs when a PR is opened as ready, switched from **Draft -> Ready for review**, or pushed to while ready for review.
+   * Scans the entire repository alongside the PR diff.
    * Posts a holistic review summary, inline code comments, and a **Repo Context Meter** that alerts us when the repo nears 75% of the single-pass token/line budget.
    * **Enabling the AI Reviewer**: Add `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY` under **GitHub Repository Settings -> Secrets and variables -> Actions**.

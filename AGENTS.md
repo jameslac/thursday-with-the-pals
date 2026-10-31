@@ -39,7 +39,7 @@ We use a **Hybrid Modular Architecture** where minigames are self-contained fold
     2. `core/` and `shared/` never reference `res://minigames/`, and no minigame references another minigame's folder.
     3. Every folder under `res://minigames/<game_name>/` has a valid `minigame.tres` with a unique `id` and valid `main_scene_path`.
   - **Holistic AI PR Reviewer (`ai-review.yml` + `.github/scripts/ai_pr_reviewer.py`)**:
-    - Runs on every PR opened or updated (`opened`, `synchronize`, `reopened`).
+    - Runs on every non-draft PR opened, updated, or marked ready for review (`opened`, `synchronize`, `reopened`, `ready_for_review` when `draft == false`).
     - Scans the full repo context + PR diff, posts a holistic impact summary and inline line-level comments, and displays a **Repo Context Meter** that warns when the codebase reaches 75% of the single-pass budget.
 - **Addons Policy (`res://addons/`)**:
   - **Shared Team Addons** (e.g., gameplay libraries, camera/input tools, test frameworks): Committed directly into `res://addons/<addon_name>/` AND enabled in `project.godot` so teammates get them automatically via `git pull`.
