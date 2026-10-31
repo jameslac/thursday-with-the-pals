@@ -1,0 +1,261 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/main_menu/menu.gd" id="1_menu_gd"]
+
+[sub_resource type="Shader" id="Shader_bg"]
+code = "shader_type canvas_item;
+
+uniform vec4 color_top : source_color = vec4(0.14, 0.08, 0.28, 1.0);
+uniform vec4 color_bottom : source_color = vec4(0.06, 0.03, 0.14, 1.0);
+uniform vec4 pattern_color : source_color = vec4(1.0, 1.0, 1.0, 0.035);
+
+void fragment() {
+	vec2 uv = UV;
+	vec4 bg = mix(color_top, color_bottom, uv.y);
+	
+	// Diagonal scrolling party stripes/dots
+	vec2 grid = fract((FRAGCOORD.xy + vec2(TIME * 28.0, -TIME * 20.0)) / 64.0);
+	float d = length(grid - vec2(0.5));
+	float dot_mask = smoothstep(0.24, 0.21, d);
+	
+	COLOR = mix(bg, vec4(pattern_color.rgb, 1.0), dot_mask * pattern_color.a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
+shader = SubResource("Shader_bg")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 40.0
+content_margin_top = 36.0
+content_margin_right = 40.0
+content_margin_bottom = 36.0
+bg_color = Color(0.16, 0.11, 0.31, 0.92)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.38, 0.27, 0.68, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 18
+shadow_offset = Vector2(0, 10)
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu_gd")
+
+[node name="Background" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_bg")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.06, 0.2, 1)
+
+[node name="BackdropDecor" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainMenu" type="VBoxContainer" parent="CenterContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="HeaderBox" type="VBoxContainer" parent="CenterContainer/MainMenu"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="TitlePivot" type="Control" parent="CenterContainer/MainMenu/HeaderBox"]
+custom_minimum_size = Vector2(680, 95)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="CenterContainer/MainMenu/HeaderBox/TitlePivot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(340, 47)
+theme_override_colors/font_color = Color(1, 0.92, 0.35, 1)
+theme_override_colors/font_shadow_color = Color(0.85, 0.32, 0.05, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.05, 0.22, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 64
+text = "THURSDAY WITH THE PALS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="CenterContainer/MainMenu"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="MenuCard" type="PanelContainer" parent="CenterContainer/MainMenu"]
+layout_mode = 2
+ size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="CenterContainer/MainMenu/MenuCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="PlayButton" type="Button" parent="CenterContainer/MainMenu/MenuCard/ButtonsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 62)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.35, 0.18, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "PLAY"
+
+[node name="OptionsButton" type="Button" parent="CenterContainer/MainMenu/MenuCard/ButtonsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 58)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.25, 0.5, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "OPTIONS"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MainMenu/MenuCard/ButtonsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 58)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.45, 0.1, 0.18, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "QUIT"
+
+[node name="OptionsPanel" type="PanelContainer" parent="CenterContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="OptionsVBox" type="VBoxContainer" parent="CenterContainer/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="OptionsTitle" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.88, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 42
+text = "OPTIONS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SettingsGrid" type="GridContainer" parent="CenterContainer/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 20
+columns = 2
+
+[node name="FullscreenLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Fullscreen Mode"
+
+[node name="FullscreenCheckbox" type="CheckButton" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+focus_mode = 0
+
+[node name="VolumeLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Master Volume"
+
+[node name="VolumeBox" type="HBoxContainer" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="VolumeSlider" type="HSlider" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid/VolumeBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.7
+
+[node name="VolumeValueLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid/VolumeBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "70%"
+horizontal_alignment = 2
+
+[node name="Spacer2" type="Control" parent="CenterContainer/OptionsPanel/OptionsVBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="CenterContainer/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.35, 0.2, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "BACK"

@@ -1,0 +1,35 @@
+# Project Rules & Architecture Guide (`AGENTS.md`)
+
+This file is automatically loaded by AI agents working in this workspace (`thursday-with-the-pals`). It serves as our persistent project memory, collaboration rules, and architectural baseline.
+
+## 1. Core Collaboration Principles (Always Follow)
+
+- **Treat Every Update as Production-Ready**: Never frame UI, features, or code as a "sandbox", "prototype", or "throwaway test" in user-facing text or design. Everything built is part of the real game *Thursday with the Pals*.
+- **Ask About Organization & Architecture First**: Do **not** assume where files should live or how systems should be wired if it hasn't been made clear. Always ask the user before introducing new top-level folders, autoload singletons, or architectural patterns.
+- **Don't Assume — Ask & Offer Counterpoints**: When requirements or design choices have trade-offs, ask clarifying questions and proactively offer constructive counterpoints or stronger architectural alternatives rather than blindly agreeing.
+- **Team Readiness (James, Greg, & John)**: Maintain clear `README.md` documentation and strict modular boundaries so teammates (**Greg** and **John**) can understand the structure and add minigames or shared mechanics without causing Git merge conflicts.
+- **Keep `AGENTS.md` & `README.md` Updated**: Whenever architectural decisions or folder structures evolve, update `AGENTS.md` and the relevant `README.md` files immediately.
+
+## 2. Folder Structure & Dependency Flow
+
+We use a **Hybrid Modular Architecture** where minigames are self-contained folders that treat shared mechanics as dependencies:
+
+- `res://core/` — Core framework contracts and systems:
+  - [`MinigameData`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_data.gd): Custom `Resource` defining minigame metadata (`id`, `title`, `is_active`, `authors`, `min_players`, `max_players`, `team_mode`, `main_scene_path`, etc.).
+  - [`MinigameBase`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_base.gd): Base `Node` class for minigame root nodes (`initialize_minigame`, `start_minigame`, `finish_minigame`, `minigame_finished` signal).
+  - [`MinigameRegistry`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_registry.gd): Auto-discovers `res://minigames/<game_name>/minigame.tres` at runtime so teammates never have to edit a central registry list.
+- `res://ui/` — Global UI screens and menus (e.g., `res://ui/main_menu/menu.tscn` and `menu.gd`).
+- `res://shared/` — Generic, reusable gameplay mechanics and components (e.g., bullets, hitboxes, timers) used as dependencies by multiple minigames.
+- `res://minigames/<game_name>/` — Self-contained folder for each minigame containing its `minigame.tres`, scenes, scripts, and game-specific assets.
+
+### Strict Dependency Rule
+- `minigames/<game_name>/` -> may depend on `shared/` and `core/`.
+- `shared/` -> may depend on `core/`, **never** on `minigames/`.
+- Minigames must **never** import files from another minigame's folder. If two minigames need the same object, extract it to `res://shared/`.
+
+## 3. Technical Standards
+
+- **Engine**: Godot 4 (`project.godot` at repository root)
+- **Language**: GDScript with static typing (`var speed: float = 100.0`, `func _ready() -> void:`)
+- **Main Entry Scene**: `res://ui/main_menu/menu.tscn`
+- **Local Tooling (`addons/godot_ai/`)**: Ignored in `.gitignore` so teammates aren't forced onto the same AI plugin version. Avoid committing `addons/godot_ai` references in `project.godot` when preparing shared commits.
