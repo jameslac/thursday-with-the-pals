@@ -59,3 +59,14 @@ We **do not** commit `addons/godot_ai/` or `godot-ai-LICENSE.txt` to Git (they a
 * **If you do NOT use `godot_ai`**:
   * You don't need to install anything!
   * **Git & CI Note**: Our GitHub Actions workflow ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) checks that local-only `addons/godot_ai` lines (`_mcp_game_helper` under `[autoload]` or `res://addons/godot_ai/plugin.cfg` under `[editor_plugins]`) are not committed to `project.godot`, so teammates without the plugin never get missing-script warnings on startup.
+
+---
+
+## Automated PR Checks & Holistic AI Reviewer
+
+Every Pull Request automatically runs two GitHub Actions workflows:
+1. **[`ci.yml`](./.github/workflows/ci.yml)**: Verifies modular folder boundaries (`core/`, `shared/`, `minigames/`), `minigame.tres` contracts, and `project.godot` cleanliness.
+2. **[`ai-review.yml`](./.github/workflows/ai-review.yml)** (powered by [`.github/scripts/ai_pr_reviewer.py`](./.github/scripts/ai_pr_reviewer.py)):
+   * Scans the entire repository alongside the PR diff on every push to an open PR.
+   * Posts a holistic review summary, inline code comments, and a **Repo Context Meter** that alerts us when the repo nears 75% of the single-pass token/line budget.
+   * **Enabling the AI Reviewer**: Add `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY` under **GitHub Repository Settings -> Secrets and variables -> Actions**.

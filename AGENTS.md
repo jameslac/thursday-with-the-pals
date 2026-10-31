@@ -33,11 +33,14 @@ We use a **Hybrid Modular Architecture** where minigames are self-contained fold
 - **Engine**: Godot 4 (`4.7.2.stable`, `project.godot` at repository root)
 - **Language**: GDScript with static typing (`var speed: float = 100.0`, `func _ready() -> void:`)
 - **Main Entry Scene**: `res://ui/main_menu/menu.tscn`
-- **GitHub Actions CI (`.github/workflows/ci.yml`)**:
-  - Automatically validates on every push/PR to `main` that:
+- **GitHub Actions CI (`.github/workflows/ci.yml` & `.github/workflows/ai-review.yml`)**:
+  - **Architecture & Hygiene Checks (`ci.yml`)**: Automatically validates on every push/PR to `main` that:
     1. `project.godot` does not contain local-only `addons/godot_ai` references.
     2. `core/` and `shared/` never reference `res://minigames/`, and no minigame references another minigame's folder.
     3. Every folder under `res://minigames/<game_name>/` has a valid `minigame.tres` with a unique `id` and valid `main_scene_path`.
+  - **Holistic AI PR Reviewer (`ai-review.yml` + `.github/scripts/ai_pr_reviewer.py`)**:
+    - Runs on every PR opened or updated (`opened`, `synchronize`, `reopened`).
+    - Scans the full repo context + PR diff, posts a holistic impact summary and inline line-level comments, and displays a **Repo Context Meter** that warns when the codebase reaches 75% of the single-pass budget.
 - **Addons Policy (`res://addons/`)**:
   - **Shared Team Addons** (e.g., gameplay libraries, camera/input tools, test frameworks): Committed directly into `res://addons/<addon_name>/` AND enabled in `project.godot` so teammates get them automatically via `git pull`.
   - **Local AI Tooling (`addons/godot_ai/`)**: Ignored in `.gitignore` so teammates aren't forced onto the same AI plugin version. Avoid committing `addons/godot_ai` references in `project.godot`.

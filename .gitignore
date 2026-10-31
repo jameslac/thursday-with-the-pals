@@ -22,4 +22,5 @@ mono_crash.*.json
 
 # Local AI / Editor Tooling (each teammate sets up their own)
 addons/godot_ai/
+addons/.godot_ai_update/
 godot-ai-LICENSE.txt
