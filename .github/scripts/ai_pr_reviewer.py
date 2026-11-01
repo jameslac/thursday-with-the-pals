@@ -279,23 +279,62 @@ def call_openai(api_key: str, model: str, user_prompt: str) -> dict[str, Any]:
     return extract_json_object(text)
 
 
+REVIEW_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "verdict": {
+            "type": "string",
+            "enum": ["APPROVE", "COMMENT", "NEEDS_ATTENTION"],
+        },
+        "headline": {"type": "string"},
+        "holistic_impact": {"type": "string"},
+        "strengths": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "risks_and_suggestions": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "inline_comments": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "line": {"type": "integer"},
+                    "body": {"type": "string"},
+                },
+                "required": ["path", "line", "body"],
+            },
+        },
+    },
+    "required": [
+        "verdict",
+        "headline",
+        "holistic_impact",
+        "strengths",
+        "risks_and_suggestions",
+        "inline_comments",
+    ],
+}
+
+
 def call_gemini(api_key: str, model: str, user_prompt: str) -> dict[str, Any]:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    payload = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"},
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
+    from google import genai
+
+    client = genai.Client(api_key=api_key)
+    interaction = client.interactions.create(
+        model=model,
+        system_instruction=SYSTEM_PROMPT,
+        input=user_prompt,
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": REVIEW_JSON_SCHEMA,
+        },
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
-    return extract_json_object(text)
+    return extract_json_object(interaction.output_text or "{}")
 
 
 def build_scale_meter_markdown(metrics: dict[str, int]) -> tuple[str, bool]:
@@ -405,7 +444,7 @@ def main() -> int:
             review_data = call_openai(openai_key, model_name, user_prompt)
         else:
             provider_label = "Google Gemini"
-            model_name = custom_model or "gemini-2.5-flash"
+            model_name = custom_model or "gemini-3.8-flash"
             review_data = call_gemini(gemini_key, model_name, user_prompt)
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="ignore")
