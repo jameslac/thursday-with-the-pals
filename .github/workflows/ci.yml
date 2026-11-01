@@ -1,0 +1,174 @@
+name: Architecture & Hygiene Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-architecture:
+    name: Architecture & Repo Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check project.godot for local-only AI plugin references
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          import sys
+
+          project_file = Path("project.godot")
+          if not project_file.exists():
+              print("ERROR: project.godot not found at repository root.")
+              sys.exit(1)
+
+          content = project_file.read_text(encoding="utf-8")
+          forbidden_tokens = [
+              "addons/godot_ai",
+              "_mcp_game_helper",
+          ]
+          violations = [token for token in forbidden_tokens if token in content]
+          if violations:
+              print("ERROR: Local-only AI plugin references found in project.godot:")
+              for token in violations:
+                  print(f"  - {token}")
+              print("\nPlease remove local addons/godot_ai lines from project.godot before committing.")
+              sys.exit(1)
+
+          print("OK: project.godot is clean of local-only plugin references.")
+          EOF
+
+      - name: Enforce modular folder dependency boundaries
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          import re
+          import sys
+
+          RES_PATH_RE = re.compile(r'res://([a-zA-Z0-9_\-/\.]+)')
+          SCAN_EXTENSIONS = {".gd", ".tscn", ".tres"}
+
+          def non_comment_lines(text: str):
+              for line in text.splitlines():
+                  stripped = line.lstrip()
+                  if not stripped.startswith("#") and not stripped.startswith(";"):
+                      yield line
+
+          errors = []
+
+          # 1. Check core/ and shared/ never depend on a specific minigame inside minigames/<game_name>/
+          for folder in ("core", "shared"):
+              root = Path(folder)
+              if not root.exists():
+                  continue
+              for file_path in root.rglob("*"):
+                  if file_path.suffix not in SCAN_EXTENSIONS:
+                      continue
+                  text = "\n".join(non_comment_lines(file_path.read_text(encoding="utf-8", errors="ignore")))
+                  for match in RES_PATH_RE.finditer(text):
+                      target = match.group(1)
+                      if target.startswith("minigames/"):
+                          errors.append(
+                              f"{file_path}: '{folder}/' must not depend on 'res://{target}'"
+                          )
+
+          # 2. Check minigames/<game_a>/ never depends on minigames/<game_b>/
+          minigames_root = Path("minigames")
+          if minigames_root.exists():
+              for game_dir in sorted(minigames_root.iterdir()):
+                  if not game_dir.is_dir() or game_dir.name.startswith("."):
+                      continue
+                  game_name = game_dir.name
+                  for file_path in game_dir.rglob("*"):
+                      if file_path.suffix not in SCAN_EXTENSIONS:
+                          continue
+                      text = "\n".join(non_comment_lines(file_path.read_text(encoding="utf-8", errors="ignore")))
+                      for match in RES_PATH_RE.finditer(text):
+                          target = match.group(1)
+                          if target.startswith("minigames/"):
+                              parts = target.split("/")
+                              if len(parts) >= 2 and parts[1] != game_name:
+                                  errors.append(
+                                      f"{file_path}: minigame '{game_name}' must not import from another minigame ('res://{target}'). Move shared assets/scripts to res://shared/."
+                                  )
+
+          if errors:
+              print("ERROR: Modular dependency boundary violations detected:")
+              for err in errors:
+                  print(f"  - {err}")
+              sys.exit(1)
+
+          print("OK: All folder dependency boundaries respected.")
+          EOF
+
+      - name: Validate minigame.tres contracts
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          import re
+          import sys
+
+          minigames_root = Path("minigames")
+          if not minigames_root.exists():
+              print("OK: No minigames directory yet.")
+              sys.exit(0)
+
+          errors = []
+          seen_ids = {}
+
+          for game_dir in sorted(minigames_root.iterdir()):
+              if not game_dir.is_dir() or game_dir.name.startswith("."):
+                  continue
+
+              tres_path = game_dir / "minigame.tres"
+              if not tres_path.exists():
+                  errors.append(f"{game_dir}: Missing required 'minigame.tres' metadata resource.")
+                  continue
+
+              text = tres_path.read_text(encoding="utf-8", errors="ignore")
+
+              id_match = re.search(r'^id\s*=\s*"([^"]*)"', text, re.MULTILINE)
+              if not id_match or not id_match.group(1).strip():
+                  errors.append(f"{tres_path}: Missing or empty 'id' property.")
+              else:
+                  game_id = id_match.group(1).strip()
+                  if game_id in seen_ids:
+                      errors.append(
+                          f"{tres_path}: Duplicate minigame id '{game_id}' (already used in {seen_ids[game_id]})."
+                      )
+                  else:
+                      seen_ids[game_id] = tres_path
+
+              scene_match = re.search(r'^main_scene_path\s*=\s*"([^"]*)"', text, re.MULTILINE)
+              if not scene_match or not scene_match.group(1).strip():
+                  errors.append(f"{tres_path}: Missing or empty 'main_scene_path' property.")
+              else:
+                  scene_res = scene_match.group(1).strip()
+                  expected_prefix = f"res://minigames/{game_dir.name}/"
+                  if not scene_res.startswith(expected_prefix):
+                      errors.append(
+                          f"{tres_path}: 'main_scene_path' ({scene_res}) must point inside '{expected_prefix}'."
+                      )
+                  else:
+                      rel_scene = Path(scene_res.removeprefix("res://"))
+                      if not rel_scene.exists():
+                          errors.append(
+                              f"{tres_path}: 'main_scene_path' target file '{rel_scene}' does not exist."
+                          )
+
+          if errors:
+              print("ERROR: Minigame contract validation failed:")
+              for err in errors:
+                  print(f"  - {err}")
+              sys.exit(1)
+
+          print(f"OK: Validated {len(seen_ids)} minigame(s).")
+          EOF

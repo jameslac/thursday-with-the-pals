@@ -41,8 +41,16 @@ res://
 
 ---
 
-## Local Editor & AI Tooling Setup (`addons/godot_ai/`)
+## Addons & Local AI Tooling (`res://addons/`)
 
+We distinguish between **shared game addons** (needed by everyone) and **personal AI editor tooling**:
+
+### 1. Shared Game Addons (Committed to Git)
+If we add a Godot plugin/addon that the game or team relies on (e.g., camera systems, input helpers, Steam integration):
+* Place it in `res://addons/<addon_name>/` and **commit the folder and its `project.godot` settings to Git**.
+* Because `.gitignore` only ignores `addons/godot_ai/`, any shared addon in `addons/` will automatically be downloaded when Greg or John runs `git pull`—no manual installation required!
+
+### 2. Local Editor & AI Tooling (`addons/godot_ai/` — Gitignored)
 We **do not** commit `addons/godot_ai/` or `godot-ai-LICENSE.txt` to Git (they are in `.gitignore`) because each person may use different AI tools or plugin versions.
 
 * **If you use the Godot AI / MCP plugin**:
@@ -50,4 +58,16 @@ We **do not** commit `addons/godot_ai/` or `godot-ai-LICENSE.txt` to Git (they a
   2. In Godot, go to **Project -> Project Settings -> Plugins** and enable **Godot AI** (this will also automatically register the `_mcp_game_helper` autoload).
 * **If you do NOT use `godot_ai`**:
   * You don't need to install anything!
-  * **Git Tip**: Before committing `project.godot`, make sure not to commit local-only `addons/godot_ai` lines (`_mcp_game_helper` under `[autoload]` or `res://addons/godot_ai/plugin.cfg` under `[editor_plugins]`), or uncheck those lines when staging `project.godot` so teammates without the plugin don't get missing-script warnings on startup.
+  * **Git & CI Note**: Our GitHub Actions workflow ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) checks that local-only `addons/godot_ai` lines (`_mcp_game_helper` under `[autoload]` or `res://addons/godot_ai/plugin.cfg` under `[editor_plugins]`) are not committed to `project.godot`, so teammates without the plugin never get missing-script warnings on startup.
+
+---
+
+## Automated PR Checks & Holistic AI Reviewer
+
+Every Pull Request automatically runs two GitHub Actions workflows:
+1. **[`ci.yml`](./.github/workflows/ci.yml)**: Verifies modular folder boundaries (`core/`, `shared/`, `minigames/`), `minigame.tres` contracts, and `project.godot` cleanliness.
+2. **[`ai-review.yml`](./.github/workflows/ai-review.yml)** (powered by [`.github/scripts/ai_pr_reviewer.py`](./.github/scripts/ai_pr_reviewer.py)):
+   * Skips Draft PRs while work is in progress, and automatically runs when a PR is opened as ready, switched from **Draft -> Ready for review**, or pushed to while ready for review.
+   * Scans the entire repository alongside the PR diff.
+   * Posts a holistic review summary, inline code comments, and a **Repo Context Meter** that alerts us when the repo nears 75% of the single-pass token/line budget.
+   * **Enabling the AI Reviewer**: Add `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY` under **GitHub Repository Settings -> Secrets and variables -> Actions**.
