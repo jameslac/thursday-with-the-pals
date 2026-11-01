@@ -10,6 +10,7 @@ This file is automatically loaded by AI agents working in this workspace (`thurs
 - **Team Readiness (James, Greg, & John)**: Maintain clear `README.md` documentation and strict modular boundaries so teammates (**Greg** and **John**) can understand the structure and add minigames or shared mechanics without causing Git merge conflicts.
 - **Keep `AGENTS.md` & `README.md` Updated**: Whenever architectural decisions or folder structures evolve, update `AGENTS.md` and the relevant `README.md` files immediately.
 - **Pair New Architecture with CI Validation**: Whenever we introduce or evolve an architectural system, folder boundary, or contract, proactively ask whether we should add an automated GitHub Actions validation check alongside it.
+- **Commit & Push Changes Proactively**: You have permission to `git commit` and `git push` changes directly after completing tasks without waiting to be asked.
 
 ## 2. Folder Structure & Dependency Flow
 
