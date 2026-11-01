@@ -51,7 +51,7 @@ In the Godot Inspector:
 * **`id`**: Unique snake_case slug (must match folder name, e.g. `"bumper_brawl"`).
 * **`title`**: Display name shown in menus and loading screens (e.g. `"Bumper Brawl"`).
 * **`authors`**: Add your name (`"James"`, `"Greg"`, or `"John"`).
-* **`is_active`**: Check `true` when ready for normal party rotation. Leave `false` while actively developing so it can be deployed safely and tested via Admin / Debug menus without appearing in the main party rotation.
+* **`is_active`**: Check `true` when ready for Main Party Mode rotation. Leave `false` while work-in-progress—the game will be excluded from the main party rotation, and in **Minigame-Only Mode** it will still be playable with an **`"Experimental"`** badge (`game.get_status_tag()`).
 
 #### Category
 * **`category`**: Pick from the dropdown for playlists and "Minigame Only" modes:
@@ -77,7 +77,7 @@ In the Godot Inspector:
   * `PAIR_2V2`: Standard 2v2 (requires exactly 4 players).
   * `CUSTOM`: Minigame script manages team assignments internally.
 * **`require_even_teams`**: If `true`, the game will only launch if total player count can be evenly divided across teams.
-* **`min_players` / `max_players`**: Player count bounds supported (e.g. 2 to 4).
+* **`min_players` / `max_players`**: Player count bounds supported (e.g. 2 to 8).
 
 #### Rules, Instructions & Controls
 * **`description`**: A quick 1–2 sentence premise/tagline (e.g. *"Knock your friends off the iceberg before time runs out!"*).
@@ -85,6 +85,7 @@ In the Godot Inspector:
 * **`controls`**: Add entries to the structured `controls` list:
   * Click **Add Element** -> **New MinigameControl**.
   * Set **`keybinding`**: The button to press (e.g. `"Space / A"`, `"Left Stick"`).
+  * Set **`input_action`**: (Optional) InputMap action name (e.g. `&"jump"`) for dynamic controller/keyboard lookup.
   * Set **`description`**: What it does (e.g. `"Jump"`, `"Steer"`).
 * **`controls_hint`**: Quick text fallback (e.g. `"A: Jump | B: Dash"`).
 * **`time_limit_seconds`**: Duration in seconds (`0.0` for untimed survival until last pal standing).

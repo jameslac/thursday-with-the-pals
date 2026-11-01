@@ -45,8 +45,8 @@ enum TeamDistribution {
 @export var title: String = "Untitled Minigame"
 ## Author(s) of the minigame (e.g. ["James"], ["Greg", "John"]).
 @export var authors: PackedStringArray = []
-## Whether this minigame is enabled for normal party rotation.
-## If false, it is hidden from standard selection but remains accessible via Admin/Debug menus.
+## Whether this minigame is enabled for standard party mode rotation.
+## If false, it is excluded from main party rotation, and appears with an "Experimental" tag in Minigame-Only mode.
 @export var is_active: bool = true
 
 
@@ -63,13 +63,13 @@ enum TeamDistribution {
 ## How teams are formed when player_format == TEAMS.
 @export var team_distribution: TeamDistribution = TeamDistribution.EVEN_SPLIT
 ## Number of teams when team_distribution is FIXED_COUNT or EVEN_SPLIT.
-@export_range(2, 4) var team_count: int = 2
-## If true, minigame requires players to be evenly divisible across teams (e.g. 4 players for 2 teams).
+@export_range(2, 8) var team_count: int = 2
+## If true, minigame requires players to be evenly divisible across teams (e.g. 4 or 8 players for 2 teams).
 @export var require_even_teams: bool = true
 ## Minimum required players to play this minigame.
 @export_range(1, 8) var min_players: int = 2
-## Maximum supported players for this minigame.
-@export_range(1, 8) var max_players: int = 4
+## Maximum supported players for this minigame (multiplayer supports 2-8 players).
+@export_range(1, 8) var max_players: int = 8
 
 
 @export_group("Presentation & Rules")
@@ -139,6 +139,16 @@ static func get_category_display_name(cat: Category) -> String:
 			return "Unknown"
 
 
+## Returns true if this minigame is currently marked as inactive/experimental.
+func is_experimental() -> bool:
+	return not is_active
+
+
+## Returns a UI badge label ("Experimental") if the game is inactive, or empty string if active.
+func get_status_tag() -> String:
+	return "" if is_active else "Experimental"
+
+
 ## Returns instructions text if present, falling back to description.
 func get_display_instructions() -> String:
 	if not instructions.is_empty():
@@ -147,8 +157,8 @@ func get_display_instructions() -> String:
 
 
 ## Adds a control binding to the structured controls list.
-func add_control(keybinding: String, p_description: String) -> MinigameControl:
-	var ctrl := MinigameControl.new(keybinding, p_description)
+func add_control(keybinding: String, p_description: String, p_input_action: StringName = &"") -> MinigameControl:
+	var ctrl := MinigameControl.new(keybinding, p_description, p_input_action)
 	controls.append(ctrl)
 	return ctrl
 
@@ -158,8 +168,10 @@ func get_formatted_controls() -> String:
 	if not controls.is_empty():
 		var lines: PackedStringArray = []
 		for ctrl in controls:
-			if ctrl != null and not ctrl.keybinding.is_empty():
-				lines.append("%s: %s" % [ctrl.keybinding, ctrl.description])
+			if ctrl != null:
+				var binding := ctrl.get_display_binding()
+				if not binding.is_empty():
+					lines.append("%s: %s" % [binding, ctrl.description])
 		if not lines.is_empty():
 			return "\n".join(lines)
 	return controls_hint

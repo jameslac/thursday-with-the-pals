@@ -9,6 +9,8 @@ const METADATA_FILENAME := "minigame.tres"
 
 
 ## Scans `res://minigames/<subfolder>/minigame.tres` and returns all discovered minigames.
+## Pass `only_active = true` for Main Party Mode rotation, or `only_active = false` for
+## Minigame-Only Mode (where `not game.is_active` games display an "Experimental" tag).
 static func load_all_minigames(only_active: bool = true) -> Array[MinigameData]:
 	var results: Array[MinigameData] = []
 	var dir := DirAccess.open(MINIGAMES_ROOT)

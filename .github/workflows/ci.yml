@@ -133,6 +133,7 @@ jobs:
               "minigame_control.gd": [
                   "class_name MinigameControl",
                   "var keybinding:",
+                  "var input_action:",
                   "var description:",
               ],
               "minigame_registry.gd": [
@@ -229,7 +230,7 @@ jobs:
               min_match = re.search(r'^min_players\s*=\s*(\d+)', text, re.MULTILINE)
               max_match = re.search(r'^max_players\s*=\s*(\d+)', text, re.MULTILINE)
               min_p = int(min_match.group(1)) if min_match else 2
-              max_p = int(max_match.group(1)) if max_match else 4
+              max_p = int(max_match.group(1)) if max_match else 8
               if min_p < 1:
                   errors.append(f"{tres_path}: 'min_players' ({min_p}) must be at least 1.")
               if min_p > max_p:
