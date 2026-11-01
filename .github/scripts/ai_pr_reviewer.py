@@ -55,6 +55,10 @@ Review the PR against:
    - How these changes affect existing scenes, contracts (`MinigameData`, `MinigameBase`, `MinigameRegistry`), UI, or shared components.
 3. Godot 4 Bugs, Performance & Security/Vulnerabilities:
    - Broken node paths (`%UniqueNode` or `$Path`), signal connection issues, unfreed nodes/memory leaks, physics vs idle frame misuse, or unsafe resource loading.
+4. Avoid Training-Cutoff False Positives:
+   - Today's environment is 2026: Godot `4.7`, GitHub Actions `actions/checkout@v5` and `actions/setup-python@v6`, and Google GenAI SDK `client.interactions.create` with `gemini-3.8-flash` or `gemini-4-argon` are all valid and current. NEVER flag these identifiers or SDK methods as "non-existent".
+   - Note that `core/minigame_registry.gd` is intentionally allowed to reference the root `"res://minigames"` folder string to auto-discover minigames, while `core/` and `shared/` are forbidden from referencing any specific minigame inside `res://minigames/<game_name>/`.
+   - Only report concrete, high-confidence issues. If the PR is clean and follows all project rules, return `"verdict": "APPROVE"`, `"risks_and_suggestions": []`, and `"inline_comments": []`.
 
 Respond ONLY with a valid JSON object matching this exact schema:
 {
