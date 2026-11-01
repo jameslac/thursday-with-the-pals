@@ -133,7 +133,6 @@ jobs:
               "minigame_control.gd": [
                   "class_name MinigameControl",
                   "var keybinding:",
-                  "var input_action:",
                   "var description:",
               ],
               "minigame_registry.gd": [

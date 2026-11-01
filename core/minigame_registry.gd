@@ -9,8 +9,6 @@ const METADATA_FILENAME := "minigame.tres"
 
 
 ## Scans `res://minigames/<subfolder>/minigame.tres` and returns all discovered minigames.
-## Pass `only_active = true` for Main Party Mode rotation, or `only_active = false` for
-## Minigame-Only Mode (where `not game.is_active` games display an "Experimental" tag).
 static func load_all_minigames(only_active: bool = true) -> Array[MinigameData]:
 	var results: Array[MinigameData] = []
 	var dir := DirAccess.open(MINIGAMES_ROOT)
@@ -79,7 +77,7 @@ static func get_minigame_by_id(id: String) -> MinigameData:
 	return null
 
 
-## Returns all minigames marked as inactive (useful for Admin / Debug menus).
+## Returns all minigames marked as inactive / experimental.
 static func get_inactive_minigames() -> Array[MinigameData]:
 	var all_games := load_all_minigames(false)
 	var inactive: Array[MinigameData] = []

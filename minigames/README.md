@@ -98,17 +98,19 @@ In the Godot Inspector:
 The game engine provides several static helper methods on `MinigameRegistry`:
 
 ```gdscript
-# Get all active minigames eligible for 4 players:
-var eligible_games = MinigameRegistry.get_eligible_minigames(4)
+# Main Party Mode: Get active minigames eligible for current player count (2-8 players):
+var party_games = MinigameRegistry.get_eligible_minigames(player_count, true)
+
+# Minigame-Only Mode: Get ALL minigames (active + experimental) eligible for current player count:
+var all_eligible = MinigameRegistry.get_eligible_minigames(player_count, false)
+for game in all_eligible:
+    var tag = game.get_status_tag() # Returns "Experimental" if not game.is_active
 
 # Get all Button Masher minigames:
 var mashers = MinigameRegistry.get_minigames_by_category(MinigameData.Category.BUTTON_MASHER)
 
 # Get team-based games:
 var team_games = MinigameRegistry.get_minigames_by_format(MinigameData.PlayerFormat.TEAMS)
-
-# Get inactive / WIP minigames for Admin/Debug tools:
-var admin_games = MinigameRegistry.get_inactive_minigames()
 
 # Look up a specific minigame by id:
 var bumper_game = MinigameRegistry.get_minigame_by_id("bumper_brawl")
