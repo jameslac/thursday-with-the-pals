@@ -17,9 +17,10 @@ This file is automatically loaded by AI agents working in this workspace (`thurs
 We use a **Hybrid Modular Architecture** where minigames are self-contained folders that treat shared mechanics as dependencies:
 
 - `res://core/` — Core framework contracts and systems:
-  - [`MinigameData`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_data.gd): Custom `Resource` defining minigame metadata (`id`, `title`, `is_active`, `authors`, `min_players`, `max_players`, `team_mode`, `main_scene_path`, etc.).
+  - [`MinigameData`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_data.gd): Custom `Resource` defining minigame metadata (`id`, `title`, `is_active`, `authors`, `category`, `player_format`, `team_distribution`, `min_players`, `max_players`, `description`, `instructions`, `controls`, `main_scene_path`, etc.).
+  - [`MinigameControl`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_control.gd): Custom `Resource` defining structured control bindings (`keybinding`, `description`) for pre-game instruction screens and dynamic button hints.
   - [`MinigameBase`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_base.gd): Base `Node` class for minigame root nodes (`initialize_minigame`, `start_minigame`, `finish_minigame`, `minigame_finished` signal).
-  - [`MinigameRegistry`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_registry.gd): Auto-discovers `res://minigames/<game_name>/minigame.tres` at runtime so teammates never have to edit a central registry list.
+  - [`MinigameRegistry`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_registry.gd): Auto-discovers and queries `res://minigames/<game_name>/minigame.tres` at runtime with filtering by player count, category, format, and active status so teammates never have to edit a central registry list.
 - `res://ui/` — Global UI screens and menus (e.g., `res://ui/main_menu/menu.tscn` and `menu.gd`).
 - `res://shared/` — Generic, reusable gameplay mechanics and components (e.g., bullets, hitboxes, timers) used as dependencies by multiple minigames.
 - `res://minigames/<game_name>/` — Self-contained folder for each minigame containing its `minigame.tres`, scenes, scripts, and game-specific assets.

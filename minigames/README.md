@@ -46,13 +46,72 @@ In the Godot Inspector:
 1. Right-click your folder `res://minigames/<your_game>/` -> **Create New** -> **Resource...**
 2. Search for **`MinigameData`** and save it as **`minigame.tres`**.
 3. Fill out the metadata fields in the Inspector:
-   * **`id`**: Unique slug (e.g., `"bumper_brawl"`)
-   * **`title`**: Display name (e.g., `"Bumper Brawl"`)
-   * **`is_active`**: Check `true` when ready for rotation (or `false` to hide while work-in-progress)
-   * **`authors`**: Add your name (`"James"`, `"Greg"`, or `"John"`)
-   * **`min_players` / `max_players`**: Supported player count (`1`–`8`)
-   * **`team_mode`**: `FREE_FOR_ALL`, `TEAMS_2V2`, `ONE_VS_ALL`, or `COOP`
-   * **`main_scene_path`**: Select your minigame's main `.tscn` file
+
+#### Identity & Activation
+* **`id`**: Unique snake_case slug (must match folder name, e.g. `"bumper_brawl"`).
+* **`title`**: Display name shown in menus and loading screens (e.g. `"Bumper Brawl"`).
+* **`authors`**: Add your name (`"James"`, `"Greg"`, or `"John"`).
+* **`is_active`**: Check `true` when ready for normal party rotation. Leave `false` while actively developing so it can be deployed safely and tested via Admin / Debug menus without appearing in the main party rotation.
+
+#### Category
+* **`category`**: Pick from the dropdown for playlists and "Minigame Only" modes:
+  * `ACTION`: Fast platforming, movement, or combat.
+  * `BUTTON_MASHER`: Rapid tapping / speed tests.
+  * `LUCK_BASED`: Chance, dice rolls, wheel spins, mystery boxes.
+  * `SURVIVAL`: Last player standing, hazard dodging, shrinking platforms.
+  * `PUZZLE`: Brainteasers, trivia, pattern matching.
+  * `RACING`: Point A to B, time trials, obstacle tracks.
+  * `PRECISION`: Timing, aiming, reflex stops.
+  * `RHYTHM`: Beat-matching and music gameplay.
+  * `OTHER`: Custom category (type your genre into `custom_category`).
+
+#### Player Format & Team Settings
+* **`player_format`**:
+  * `FREE_FOR_ALL`: Individual play where every pal scores for themselves.
+  * `TEAMS`: Team competition.
+  * `ONE_VS_ALL`: 1 player vs everyone else (e.g. 1v3, 1v7).
+  * `COOP`: All players cooperate toward a common goal.
+* **`team_distribution`** (when `player_format` is `TEAMS`):
+  * `EVEN_SPLIT`: Evenly split players into `team_count` teams (default: 2).
+  * `FIXED_COUNT`: Fixed number of teams defined by `team_count`.
+  * `PAIR_2V2`: Standard 2v2 (requires exactly 4 players).
+  * `CUSTOM`: Minigame script manages team assignments internally.
+* **`require_even_teams`**: If `true`, the game will only launch if total player count can be evenly divided across teams.
+* **`min_players` / `max_players`**: Player count bounds supported (e.g. 2 to 4).
+
+#### Rules, Instructions & Controls
+* **`description`**: A quick 1–2 sentence premise/tagline (e.g. *"Knock your friends off the iceberg before time runs out!"*).
+* **`instructions`**: Clear how-to-play rules and win condition (e.g. *"Ram into opponents to push them. Ice melts over time. Last player on the ice wins."*).
+* **`controls`**: Add entries to the structured `controls` list:
+  * Click **Add Element** -> **New MinigameControl**.
+  * Set **`keybinding`**: The button to press (e.g. `"Space / A"`, `"Left Stick"`).
+  * Set **`description`**: What it does (e.g. `"Jump"`, `"Steer"`).
+* **`controls_hint`**: Quick text fallback (e.g. `"A: Jump | B: Dash"`).
+* **`time_limit_seconds`**: Duration in seconds (`0.0` for untimed survival until last pal standing).
+* **`main_scene_path`**: Path to your minigame's entry `.tscn` file.
+
+---
+
+## Querying Minigames with `MinigameRegistry`
+
+The game engine provides several static helper methods on `MinigameRegistry`:
+
+```gdscript
+# Get all active minigames eligible for 4 players:
+var eligible_games = MinigameRegistry.get_eligible_minigames(4)
+
+# Get all Button Masher minigames:
+var mashers = MinigameRegistry.get_minigames_by_category(MinigameData.Category.BUTTON_MASHER)
+
+# Get team-based games:
+var team_games = MinigameRegistry.get_minigames_by_format(MinigameData.PlayerFormat.TEAMS)
+
+# Get inactive / WIP minigames for Admin/Debug tools:
+var admin_games = MinigameRegistry.get_inactive_minigames()
+
+# Look up a specific minigame by id:
+var bumper_game = MinigameRegistry.get_minigame_by_id("bumper_brawl")
+```
 
 ---
 
