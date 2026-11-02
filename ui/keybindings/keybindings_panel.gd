@@ -24,6 +24,7 @@ var _slot_buttons: Dictionary = {}
 var _listen_action: StringName = &""
 var _listen_device: int = InputBindings.DeviceKind.KEYBOARD_MOUSE
 var _listen_slot: int = 0
+var _listen_opened_frame: int = -1
 
 
 func _ready() -> void:
@@ -31,6 +32,18 @@ func _ready() -> void:
 	_build_layout()
 	_build_rows()
 	refresh()
+
+
+## Focuses the first binding slot (or the Back button) for controller / keyboard navigation.
+func grab_initial_focus() -> void:
+	for entry in InputBindings.ACTIONS:
+		var action: StringName = entry["action"]
+		var first_btn: Button = _slot_buttons.get(_slot_id(action, InputBindings.DeviceKind.KEYBOARD_MOUSE, 0))
+		if first_btn != null and first_btn.is_visible_in_tree():
+			first_btn.grab_focus()
+			return
+	if _back_button != null and _back_button.is_visible_in_tree():
+		_back_button.grab_focus()
 
 
 ## Re-reads InputMap and updates every slot button and the conflict summary.
@@ -67,6 +80,9 @@ func refresh() -> void:
 func _input(event: InputEvent) -> void:
 	if _listen_action.is_empty() or not is_visible_in_tree():
 		return
+	# Ignore the same frame that opened listening (e.g. pressing A/Enter on a focused slot).
+	if Engine.get_process_frames() == _listen_opened_frame:
+		return
 	# Escape always cancels capture so players can't trap themselves.
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
@@ -83,10 +99,19 @@ func _input(event: InputEvent) -> void:
 	_stop_listening()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not _listen_action.is_empty():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_back_pressed()
+
+
 func _start_listening(action: StringName, device_kind: int, slot: int) -> void:
 	_listen_action = action
 	_listen_device = device_kind
 	_listen_slot = slot
+	_listen_opened_frame = Engine.get_process_frames()
 	refresh()
 
 
@@ -187,6 +212,7 @@ func _build_layout() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(ACTION_LABEL_WIDTH + SLOT_BUTTON_SIZE.x * 4 + 60, 280)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	root.add_child(scroll)
 
 	_rows_box = VBoxContainer.new()
@@ -266,7 +292,7 @@ func _build_rows() -> void:
 func _make_slot_button() -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = SLOT_BUTTON_SIZE
-	btn.focus_mode = Control.FOCUS_NONE
+	btn.focus_mode = Control.FOCUS_ALL
 	btn.clip_text = true
 	btn.add_theme_font_size_override("font_size", 14)
 	var normal := StyleBoxFlat.new()
@@ -276,9 +302,13 @@ func _make_slot_button() -> Button:
 	normal.set_corner_radius_all(10)
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = Color(0.22, 0.16, 0.42, 1.0)
+	var focus := hover.duplicate() as StyleBoxFlat
+	focus.border_color = Color(1.0, 0.9, 0.4, 1.0)
+	focus.set_border_width_all(3)
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", hover)
 	btn.add_theme_stylebox_override("pressed", hover)
+	btn.add_theme_stylebox_override("focus", focus)
 	return btn
 
 
@@ -286,7 +316,7 @@ func _make_footer_button(text: String, base_color: Color, border_color: Color) -
 	var btn := Button.new()
 	btn.text = text
 	btn.custom_minimum_size = Vector2(260, 52)
-	btn.focus_mode = Control.FOCUS_NONE
+	btn.focus_mode = Control.FOCUS_ALL
 	btn.add_theme_font_size_override("font_size", 20)
 	btn.add_theme_constant_override("outline_size", 8)
 	btn.add_theme_color_override("font_outline_color", border_color.darkened(0.4))
@@ -298,10 +328,15 @@ func _make_footer_button(text: String, base_color: Color, border_color: Color) -
 	normal.set_corner_radius_all(18)
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = base_color.lightened(0.14)
+	var focus := hover.duplicate() as StyleBoxFlat
+	focus.border_color = Color(1.0, 0.95, 0.45, 1.0)
+	focus.set_border_width_all(4)
+	focus.border_width_bottom = 8
 	var pressed := normal.duplicate() as StyleBoxFlat
 	pressed.bg_color = base_color.darkened(0.1)
 	pressed.border_width_bottom = 4
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", hover)
 	btn.add_theme_stylebox_override("pressed", pressed)
+	btn.add_theme_stylebox_override("focus", focus)
 	return btn

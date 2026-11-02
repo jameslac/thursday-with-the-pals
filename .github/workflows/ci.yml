@@ -151,6 +151,8 @@ jobs:
                   "static func ensure_loaded",
                   "static func find_conflicts",
                   "static func get_action_display_text",
+                  "static func get_mouse_look_delta",
+                  "static func get_stick_look_delta",
               ],
           }
 
@@ -189,6 +191,10 @@ jobs:
           required = re.findall(r'&"([A-Za-z0-9_]+)"', block.group(1))
 
           project_text = Path("project.godot").read_text(encoding="utf-8")
+          if 'InputBindingsLoader="*res://core/input_bindings.gd"' not in project_text:
+              print('ERROR: Missing InputBindingsLoader="*res://core/input_bindings.gd" under [autoload] in project.godot.')
+              sys.exit(1)
+
           input_section = re.search(r'^\[input\]\s*$(.*?)(?=^\[[^\]]+\]\s*$|\Z)', project_text, re.MULTILINE | re.DOTALL)
           defined = set()
           if input_section:

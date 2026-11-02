@@ -1,7 +1,9 @@
 class_name InputBindings
-extends RefCounted
+extends Node
 
 ## Central catalogue + persistence layer for player-rebindable input.
+## Registered as the `InputBindingsLoader` autoload in `project.godot` so saved player
+## bindings and camera/look settings are applied before any scene runs (including F6).
 ##
 ## Design (standard "virtual controller + input contexts" approach):
 ## - Gameplay uses a fixed set of ABSTRACT actions that mirror a standard controller:
@@ -29,13 +31,14 @@ const AXIS_CAPTURE_THRESHOLD: float = 0.6
 enum Context { GAMEPLAY, MENU }
 enum DeviceKind { KEYBOARD_MOUSE, CONTROLLER }
 
-## Gameplay actions that MUST be defined in project.godot [input] (validated by CI).
+## Shared gameplay and menu actions that MUST be defined in project.godot [input] (validated by CI).
 const PROJECT_ACTIONS: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right",
 	&"look_up", &"look_down", &"look_left", &"look_right",
 	&"action_1", &"action_2", &"action_3", &"action_4",
 	&"action_5", &"action_6", &"action_7", &"action_8",
 	&"pause",
+	&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right",
 ]
 
 ## Ordered catalogue of every rebindable action shown in the Keybindings screen.
@@ -83,7 +86,32 @@ const _JOY_BUTTON_NAMES: Dictionary = {
 	JOY_BUTTON_DPAD_RIGHT: "D-Pad Right",
 }
 
+## Camera / look defaults (used by both first- and third-person games).
+const DEFAULT_MOUSE_SENSITIVITY: float = 1.0
+const DEFAULT_STICK_SENSITIVITY: float = 1.0
+const DEFAULT_INVERT_LOOK_Y: bool = false
+const MIN_LOOK_SENSITIVITY: float = 0.1
+const MAX_LOOK_SENSITIVITY: float = 3.0
+
+## Base scale applied to raw mouse pixels before the player's sensitivity multiplier.
+## Result is in radians, so `rotation.y -= delta.x` style code feels sane at 1.0x.
+const MOUSE_LOOK_BASE_SCALE: float = 0.0025
+
+## Base turn speed (radians per second) for a fully deflected right stick at 1.0x.
+const STICK_LOOK_BASE_SPEED: float = 3.0
+
+## Player's mouse look sensitivity multiplier (1.0 = default).
+static var mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
+## Player's controller (right stick) look sensitivity multiplier (1.0 = default).
+static var stick_sensitivity: float = DEFAULT_STICK_SENSITIVITY
+## When true, moving the mouse / stick up looks down (flight-style).
+static var invert_look_y: bool = DEFAULT_INVERT_LOOK_Y
+
 static var _loaded: bool = false
+
+
+func _enter_tree() -> void:
+	ensure_loaded()
 
 
 ## Loads saved player overrides once per session. Safe to call repeatedly.
@@ -99,6 +127,15 @@ static func load_saved() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		return
+	mouse_sensitivity = clampf(
+		float(cfg.get_value("look", "mouse_sensitivity", DEFAULT_MOUSE_SENSITIVITY)),
+		MIN_LOOK_SENSITIVITY, MAX_LOOK_SENSITIVITY
+	)
+	stick_sensitivity = clampf(
+		float(cfg.get_value("look", "stick_sensitivity", DEFAULT_STICK_SENSITIVITY)),
+		MIN_LOOK_SENSITIVITY, MAX_LOOK_SENSITIVITY
+	)
+	invert_look_y = bool(cfg.get_value("look", "invert_look_y", DEFAULT_INVERT_LOOK_Y))
 	for entry in ACTIONS:
 		var action: StringName = entry["action"]
 		if not InputMap.has_action(action) or not cfg.has_section_key("bindings", String(action)):
@@ -115,10 +152,13 @@ static func load_saved() -> void:
 				InputMap.action_add_event(action, event)
 
 
-## Writes every catalogued action's current InputMap events to disk.
+## Writes look settings and every catalogued action's current InputMap events to disk.
 static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "version", SAVE_VERSION)
+	cfg.set_value("look", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("look", "stick_sensitivity", stick_sensitivity)
+	cfg.set_value("look", "invert_look_y", invert_look_y)
 	for entry in ACTIONS:
 		var action: StringName = entry["action"]
 		if not InputMap.has_action(action):
@@ -134,11 +174,43 @@ static func save() -> void:
 		push_error("InputBindings: failed to save %s (error %d)" % [SAVE_PATH, err])
 
 
-## Restores project defaults for every action and removes the saved overrides file.
+## Restores project defaults for every action and look setting, and removes the saved overrides file.
 static func reset_to_defaults() -> void:
 	InputMap.load_from_project_settings()
+	mouse_sensitivity = DEFAULT_MOUSE_SENSITIVITY
+	stick_sensitivity = DEFAULT_STICK_SENSITIVITY
+	invert_look_y = DEFAULT_INVERT_LOOK_Y
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+
+
+## Updates look settings (clamped) and persists them.
+static func set_look_settings(p_mouse_sensitivity: float, p_stick_sensitivity: float, p_invert_look_y: bool) -> void:
+	mouse_sensitivity = clampf(p_mouse_sensitivity, MIN_LOOK_SENSITIVITY, MAX_LOOK_SENSITIVITY)
+	stick_sensitivity = clampf(p_stick_sensitivity, MIN_LOOK_SENSITIVITY, MAX_LOOK_SENSITIVITY)
+	invert_look_y = p_invert_look_y
+	save()
+
+
+## Converts a mouse motion event into a camera rotation delta (radians), applying the
+## player's mouse sensitivity and invert-Y setting. Call from `_unhandled_input`.
+## x > 0 = look right, y > 0 = look down.
+static func get_mouse_look_delta(event: InputEventMouseMotion) -> Vector2:
+	var delta: Vector2 = event.relative * MOUSE_LOOK_BASE_SCALE * mouse_sensitivity
+	if invert_look_y:
+		delta.y = -delta.y
+	return delta
+
+
+## Returns this frame's right-stick / look-key camera rotation delta (radians), applying the
+## player's stick sensitivity and invert-Y setting. Call from `_process(delta)`.
+## x > 0 = look right, y > 0 = look down.
+static func get_stick_look_delta(frame_delta: float) -> Vector2:
+	var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
+	var delta: Vector2 = look * STICK_LOOK_BASE_SPEED * stick_sensitivity * frame_delta
+	if invert_look_y:
+		delta.y = -delta.y
+	return delta
 
 
 ## Returns the catalogue entry for an action, or an empty Dictionary.

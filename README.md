@@ -60,8 +60,9 @@ All minigames share **one virtual controller** so players only remap once (Optio
 | `action_7` / `action_8` | Right Mouse / Left Mouse | LT / RT |
 | `pause` | Esc | Start |
 
-* **Menus** use Godot's built-in `ui_accept`, `ui_cancel`, `ui_up`, etc. Menus and gameplay are separate **contexts**, so "Accept" and "Jump" can share a button without being flagged as a duplicate. The Keybindings screen highlights duplicates only within the same context.
-* Defaults live in `project.godot` (`[input]`), so scenes run standalone in the editor (F6) still have bindings. Player overrides are saved to `user://input_bindings.cfg` and loaded by [`InputBindings.ensure_loaded()`](./core/input_bindings.gd).
+* **Menus** use `ui_accept` (Enter / Space / A), `ui_cancel` (Esc / B), and `ui_up`/`down`/`left`/`right` (Arrows / D-Pad / Left Stick) with full controller and keyboard focus navigation. Menus and gameplay are separate **contexts**, so "Accept" and "Jump" can share a button without being flagged as a duplicate. The Keybindings screen highlights duplicates only within the same context.
+* **Camera / Look Settings**: Options includes **Mouse Look Sensitivity**, **Controller Look Sensitivity**, and **Invert Look Y-Axis** for both first- and third-person games. Use `InputBindings.get_mouse_look_delta(event)` and `InputBindings.get_stick_look_delta(delta)` so player preferences apply automatically.
+* Defaults live in `project.godot` (`[input]`), and [`InputBindings`](./core/input_bindings.gd) is registered as the `InputBindingsLoader` autoload so custom bindings (`user://input_bindings.cfg`) load automatically even when running a minigame scene directly with F6.
 * In your minigame, read input with `Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")` and `Input.is_action_just_pressed(&"action_1")`, and label what each action does via `MinigameControl` (see [`minigames/README.md`](./minigames/README.md)).
 
 ---
