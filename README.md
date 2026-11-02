@@ -11,9 +11,10 @@ To keep development smooth and prevent Git merge conflicts when multiple people 
 ```text
 res://
 ├── core/                  # Framework contracts, registries, and global managers
-│   ├── minigame_data.gd   # Resource schema for minigame metadata (players, teams, active flag)
+│   ├── minigame_data.gd   # Resource schema for minigame metadata (category, player format, teams, instructions, controls)
+│   ├── minigame_control.gd # Resource schema for control bindings (keybinding + description)
 │   ├── minigame_base.gd   # Base class for minigame root nodes (lifecycle & results signal)
-│   └── minigame_registry.gd # Auto-discovers minigames without a central hardcoded list
+│   └── minigame_registry.gd # Auto-discovers and queries minigames without a central hardcoded list
 ├── ui/                    # Global UI screens (Main Menu, lobbies, scoreboards)
 │   └── main_menu/         # Starting menu & options screen
 ├── shared/                # Reusable gameplay mechanics & entities (bullets, hitboxes, timers)

@@ -109,6 +109,63 @@ jobs:
           print("OK: All folder dependency boundaries respected.")
           EOF
 
+      - name: Validate core framework contracts
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          import sys
+
+          core_dir = Path("core")
+          required_files = {
+              "minigame_data.gd": [
+                  "class_name MinigameData",
+                  "enum Category",
+                  "enum PlayerFormat",
+                  "enum TeamDistribution",
+                  "var id:",
+                  "var title:",
+                  "var is_active:",
+                  "var category:",
+                  "var player_format:",
+                  "var controls:",
+                  "var main_scene_path:",
+              ],
+              "minigame_control.gd": [
+                  "class_name MinigameControl",
+                  "var keybinding:",
+                  "var description:",
+              ],
+              "minigame_registry.gd": [
+                  "class_name MinigameRegistry",
+                  "static func load_all_minigames",
+                  "static func get_eligible_minigames",
+                  "static func get_minigames_by_category",
+                  "static func get_minigames_by_format",
+                  "static func get_minigame_by_id",
+                  "static func get_inactive_minigames",
+              ],
+          }
+
+          errors = []
+          for filename, tokens in required_files.items():
+              file_path = core_dir / filename
+              if not file_path.exists():
+                  errors.append(f"Missing core framework file: {file_path}")
+                  continue
+              content = file_path.read_text(encoding="utf-8")
+              for token in tokens:
+                  if token not in content:
+                      errors.append(f"{file_path}: missing expected definition '{token}'")
+
+          if errors:
+              print("ERROR: Core framework contract validation failed:")
+              for err in errors:
+                  print(f"  - {err}")
+              sys.exit(1)
+
+          print("OK: Core framework contracts validated.")
+          EOF
+
       - name: Validate minigame.tres contracts
         run: |
           python3 - << 'EOF'
@@ -140,6 +197,10 @@ jobs:
                   errors.append(f"{tres_path}: Missing or empty 'id' property.")
               else:
                   game_id = id_match.group(1).strip()
+                  if game_id != game_dir.name:
+                      errors.append(
+                          f"{tres_path}: Minigame 'id' ('{game_id}') must match its folder name ('{game_dir.name}')."
+                      )
                   if game_id in seen_ids:
                       errors.append(
                           f"{tres_path}: Duplicate minigame id '{game_id}' (already used in {seen_ids[game_id]})."
@@ -163,6 +224,16 @@ jobs:
                           errors.append(
                               f"{tres_path}: 'main_scene_path' target file '{rel_scene}' does not exist."
                           )
+
+              # Validate min_players / max_players if defined
+              min_match = re.search(r'^min_players\s*=\s*(\d+)', text, re.MULTILINE)
+              max_match = re.search(r'^max_players\s*=\s*(\d+)', text, re.MULTILINE)
+              min_p = int(min_match.group(1)) if min_match else 2
+              max_p = int(max_match.group(1)) if max_match else 8
+              if min_p < 1:
+                  errors.append(f"{tres_path}: 'min_players' ({min_p}) must be at least 1.")
+              if min_p > max_p:
+                  errors.append(f"{tres_path}: 'min_players' ({min_p}) cannot exceed 'max_players' ({max_p}).")
 
           if errors:
               print("ERROR: Minigame contract validation failed:")
