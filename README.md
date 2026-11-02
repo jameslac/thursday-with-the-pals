@@ -14,9 +14,11 @@ res://
 │   ├── minigame_data.gd   # Resource schema for minigame metadata (category, player format, teams, instructions, controls)
 │   ├── minigame_control.gd # Resource schema for control bindings (keybinding + description)
 │   ├── minigame_base.gd   # Base class for minigame root nodes (lifecycle & results signal)
-│   └── minigame_registry.gd # Auto-discovers and queries minigames without a central hardcoded list
+│   ├── minigame_registry.gd # Auto-discovers and queries minigames without a central hardcoded list
+│   └── input_bindings.gd  # Rebindable input catalogue, save/load, conflict detection & display names
 ├── ui/                    # Global UI screens (Main Menu, lobbies, scoreboards)
-│   └── main_menu/         # Starting menu & options screen
+│   ├── main_menu/         # Starting menu & options screen
+│   └── keybindings/       # Options -> Keybindings remapping screen
 ├── shared/                # Reusable gameplay mechanics & entities (bullets, hitboxes, timers)
 └── minigames/             # Self-contained minigames (1 subfolder per minigame)
 ```
@@ -39,6 +41,28 @@ res://
 
 2. **Adding or Using Shared Mechanics**:
    * Check [`shared/README.md`](./shared/README.md) before building generic items like bullets, pickups, or health components.
+
+---
+
+## Input & Keybindings
+
+All minigames share **one virtual controller** so players only remap once (Options -> **Keybindings**):
+
+| Action | Default Keyboard / Mouse | Default Controller |
+| --- | --- | --- |
+| `move_up/down/left/right` | W / S / A / D | Left Stick + D-Pad |
+| `look_up/down/left/right` | Arrow Keys (+ mouse motion, handled per game) | Right Stick |
+| `action_1` (South) | Space | A / Cross |
+| `action_2` (East) | Shift | B / Circle |
+| `action_3` (West) | E | X / Square |
+| `action_4` (North) | Q | Y / Triangle |
+| `action_5` / `action_6` | R / F | LB / RB |
+| `action_7` / `action_8` | Right Mouse / Left Mouse | LT / RT |
+| `pause` | Esc | Start |
+
+* **Menus** use Godot's built-in `ui_accept`, `ui_cancel`, `ui_up`, etc. Menus and gameplay are separate **contexts**, so "Accept" and "Jump" can share a button without being flagged as a duplicate. The Keybindings screen highlights duplicates only within the same context.
+* Defaults live in `project.godot` (`[input]`), so scenes run standalone in the editor (F6) still have bindings. Player overrides are saved to `user://input_bindings.cfg` and loaded by [`InputBindings.ensure_loaded()`](./core/input_bindings.gd).
+* In your minigame, read input with `Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")` and `Input.is_action_just_pressed(&"action_1")`, and label what each action does via `MinigameControl` (see [`minigames/README.md`](./minigames/README.md)).
 
 ---
 

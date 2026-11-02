@@ -21,7 +21,8 @@ We use a **Hybrid Modular Architecture** where minigames are self-contained fold
   - [`MinigameControl`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_control.gd): Custom `Resource` defining structured control bindings (`keybinding`, `description`) for pre-game instruction screens and dynamic button hints.
   - [`MinigameBase`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_base.gd): Base `Node` class for minigame root nodes (`initialize_minigame`, `start_minigame`, `finish_minigame`, `minigame_finished` signal).
   - [`MinigameRegistry`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/minigame_registry.gd): Auto-discovers and queries `res://minigames/<game_name>/minigame.tres` at runtime with filtering by player count, category, format, and active status so teammates never have to edit a central registry list.
-- `res://ui/` — Global UI screens and menus (e.g., `res://ui/main_menu/menu.tscn` and `menu.gd`).
+  - [`InputBindings`](file:///Users/jamesandrelacour/thursday-with-the-pals/core/input_bindings.gd): Catalogue, persistence (`user://input_bindings.cfg`), conflict detection, and display names for rebindable input. Gameplay uses abstract virtual-controller actions (`move_*`, `look_*`, `action_1`..`action_8`, `pause`) whose defaults live in `project.godot` `[input]`; menus use Godot's built-in `ui_*` actions. Duplicates are only flagged within the same context (Gameplay vs Menus). Minigames give abstract actions meaning via `MinigameControl.input_action` (e.g. `action_1` = "Jump") and must **not** add their own global InputMap actions without team agreement.
+- `res://ui/` — Global UI screens and menus (e.g., `res://ui/main_menu/menu.tscn` and `menu.gd`, `res://ui/keybindings/keybindings_panel.tscn` for the Options -> Keybindings screen).
 - `res://shared/` — Generic, reusable gameplay mechanics and components (e.g., bullets, hitboxes, timers) used as dependencies by multiple minigames.
 - `res://minigames/<game_name>/` — Self-contained folder for each minigame containing its `minigame.tres`, scenes, scripts, and game-specific assets.
 
@@ -40,6 +41,7 @@ We use a **Hybrid Modular Architecture** where minigames are self-contained fold
     1. `project.godot` does not contain local-only `addons/godot_ai` references.
     2. `core/` and `shared/` never reference `res://minigames/`, and no minigame references another minigame's folder.
     3. Every folder under `res://minigames/<game_name>/` has a valid `minigame.tres` with a unique `id` and valid `main_scene_path`.
+    4. Every action in `InputBindings.PROJECT_ACTIONS` has default bindings in `project.godot` `[input]`.
   - **Holistic AI PR Reviewer (`ai-review.yml` + `.github/scripts/ai_pr_reviewer.py`)**:
     - Runs on every non-draft PR opened, updated, or marked ready for review (`opened`, `synchronize`, `reopened`, `ready_for_review` when `draft == false`).
     - Scans the full repo context + PR diff, posts a holistic impact summary and inline line-level comments, and displays a **Repo Context Meter** that warns when the codebase reaches 75% of the single-pass budget.

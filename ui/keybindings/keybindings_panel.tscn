@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/keybindings/keybindings_panel.gd" id="1_keybindings_gd"]
+
+[node name="KeybindingsPanel" type="PanelContainer"]
+script = ExtResource("1_keybindings_gd")

@@ -144,6 +144,14 @@ jobs:
                   "static func get_minigame_by_id",
                   "static func get_inactive_minigames",
               ],
+              "input_bindings.gd": [
+                  "class_name InputBindings",
+                  "const PROJECT_ACTIONS",
+                  "const ACTIONS",
+                  "static func ensure_loaded",
+                  "static func find_conflicts",
+                  "static func get_action_display_text",
+              ],
           }
 
           errors = []
@@ -164,6 +172,37 @@ jobs:
               sys.exit(1)
 
           print("OK: Core framework contracts validated.")
+          EOF
+
+      - name: Validate shared input actions exist in project.godot
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          import re
+          import sys
+
+          bindings_src = Path("core/input_bindings.gd").read_text(encoding="utf-8")
+          block = re.search(r'const PROJECT_ACTIONS[^=]*=\s*\[(.*?)\]', bindings_src, re.DOTALL)
+          if not block:
+              print("ERROR: Could not find PROJECT_ACTIONS in core/input_bindings.gd")
+              sys.exit(1)
+          required = re.findall(r'&"([A-Za-z0-9_]+)"', block.group(1))
+
+          project_text = Path("project.godot").read_text(encoding="utf-8")
+          input_section = re.search(r'^\[input\]\s*$(.*?)(?=^\[[^\]]+\]\s*$|\Z)', project_text, re.MULTILINE | re.DOTALL)
+          defined = set()
+          if input_section:
+              defined = set(re.findall(r'^([A-Za-z0-9_]+)=\{', input_section.group(1), re.MULTILINE))
+
+          missing = [name for name in required if name not in defined]
+          if missing:
+              print("ERROR: Shared input actions missing from project.godot [input]:")
+              for name in missing:
+                  print(f"  - {name}")
+              print("\nAdd default bindings for these actions in Project Settings -> Input Map.")
+              sys.exit(1)
+
+          print(f"OK: All {len(required)} shared input actions are defined in project.godot.")
           EOF
 
       - name: Validate minigame.tres contracts

@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu/menu.gd" id="1_menu_gd"]
+[ext_resource type="PackedScene" path="res://ui/keybindings/keybindings_panel.tscn" id="2_keybindings"]
 
 [sub_resource type="Shader" id="Shader_bg"]
 code = "shader_type canvas_item;
@@ -243,6 +244,19 @@ theme_override_font_sizes/font_size = 20
 text = "70%"
 horizontal_alignment = 2
 
+[node name="KeybindingsButton" type="Button" parent="CenterContainer/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.25, 0.5, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "KEYBINDINGS"
+
 [node name="Spacer2" type="Control" parent="CenterContainer/OptionsPanel/OptionsVBox"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
@@ -259,3 +273,8 @@ theme_override_colors/font_outline_color = Color(0.35, 0.2, 0.05, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 24
 text = "BACK"
+
+[node name="KeybindingsPanel" parent="CenterContainer" instance=ExtResource("2_keybindings")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

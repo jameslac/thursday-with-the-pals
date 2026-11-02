@@ -10,6 +10,8 @@ extends Control
 @onready var quit_button: Button = %QuitButton
 
 @onready var back_button: Button = %BackButton
+@onready var keybindings_button: Button = %KeybindingsButton
+@onready var keybindings_panel: KeybindingsPanel = %KeybindingsPanel
 @onready var fullscreen_checkbox: CheckButton = %FullscreenCheckbox
 @onready var volume_slider: HSlider = %VolumeSlider
 @onready var volume_value_label: Label = %VolumeValueLabel
@@ -18,22 +20,27 @@ var _time: float = 0.0
 var _confetti_items: Array[Dictionary] = []
 
 func _ready() -> void:
+	# Apply the player's saved keybindings before anything reads input
+	InputBindings.ensure_loaded()
+
 	# Hide options panel initially
 	main_menu.visible = true
 	options_panel.visible = false
+	keybindings_panel.visible = false
 
 	# Apply custom vibrant party styles to buttons & sliders
 	_style_party_button(play_button, Color(0.18, 0.82, 0.45), Color(0.09, 0.52, 0.26))
 	_style_party_button(options_button, Color(0.22, 0.62, 0.96), Color(0.11, 0.38, 0.68))
 	_style_party_button(quit_button, Color(0.95, 0.30, 0.42), Color(0.65, 0.14, 0.24))
 	_style_party_button(back_button, Color(0.96, 0.60, 0.18), Color(0.68, 0.36, 0.06))
+	_style_party_button(keybindings_button, Color(0.22, 0.62, 0.96), Color(0.11, 0.38, 0.68))
 	_style_slider(volume_slider)
 
 	# Spawn floating background party shapes
 	_spawn_floating_shapes()
 
 	# Setup interactive hover/press juice on all buttons
-	for btn in [play_button, options_button, quit_button, back_button]:
+	for btn in [play_button, options_button, quit_button, back_button, keybindings_button]:
 		_setup_button_juice(btn)
 
 	# Connect main menu buttons
@@ -43,6 +50,8 @@ func _ready() -> void:
 
 	# Connect options menu inputs
 	back_button.pressed.connect(_on_back_pressed)
+	keybindings_button.pressed.connect(_on_keybindings_pressed)
+	keybindings_panel.back_requested.connect(_on_keybindings_back_requested)
 	fullscreen_checkbox.toggled.connect(_on_fullscreen_toggled)
 	volume_slider.value_changed.connect(_on_volume_changed)
 
@@ -224,6 +233,14 @@ func _on_quit_pressed() -> void:
 
 func _on_back_pressed() -> void:
 	_switch_panel(options_panel, main_menu)
+
+
+func _on_keybindings_pressed() -> void:
+	_switch_panel(options_panel, keybindings_panel)
+
+
+func _on_keybindings_back_requested() -> void:
+	_switch_panel(keybindings_panel, options_panel)
 
 
 func _on_fullscreen_toggled(is_fullscreen: bool) -> void:
