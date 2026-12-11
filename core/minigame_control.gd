@@ -26,14 +26,10 @@ func _init(p_keybinding: String = "", p_description: String = "", p_input_action
 ## or falling back to `keybinding`.
 func get_display_keybinding() -> String:
 	if not input_action.is_empty() and InputMap.has_action(input_action):
-		var events := InputMap.action_get_events(input_action)
-		var labels: PackedStringArray = []
-		for event in events:
-			var text := event.as_text()
-			if not text.is_empty() and not labels.has(text):
-				labels.append(text)
-		if not labels.is_empty():
-			return " / ".join(labels)
+		# Uses player-friendly names and reflects any rebinding from the Keybindings screen.
+		var text := InputBindings.get_action_display_text(input_action)
+		if not text.is_empty():
+			return text
 	return keybinding
 
 

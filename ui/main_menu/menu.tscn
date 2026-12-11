@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu/menu.gd" id="1_menu_gd"]
+[ext_resource type="PackedScene" path="res://ui/keybindings/keybindings_panel.tscn" id="2_keybindings"]
 
 [sub_resource type="Shader" id="Shader_bg"]
 code = "shader_type canvas_item;
@@ -134,7 +135,7 @@ alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 62)
 layout_mode = 2
-focus_mode = 0
+focus_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -147,7 +148,7 @@ text = "PLAY"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 58)
 layout_mode = 2
-focus_mode = 0
+focus_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -160,7 +161,7 @@ text = "OPTIONS"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 58)
 layout_mode = 2
-focus_mode = 0
+focus_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -177,7 +178,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="OptionsVBox" type="VBoxContainer" parent="CenterContainer/OptionsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
 alignment = 1
 
 [node name="OptionsTitle" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox"]
@@ -193,7 +194,7 @@ vertical_alignment = 1
 [node name="SettingsGrid" type="GridContainer" parent="CenterContainer/OptionsPanel/OptionsVBox"]
 layout_mode = 2
 theme_override_constants/h_separation = 28
-theme_override_constants/v_separation = 20
+theme_override_constants/v_separation = 14
 columns = 2
 
 [node name="FullscreenLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
@@ -208,7 +209,7 @@ text = "Fullscreen Mode"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
-focus_mode = 0
+focus_mode = 2
 
 [node name="VolumeLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
 layout_mode = 2
@@ -243,15 +244,110 @@ theme_override_font_sizes/font_size = 20
 text = "70%"
 horizontal_alignment = 2
 
+[node name="MouseSensLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Mouse Look Sensitivity"
+
+[node name="MouseSensBox" type="HBoxContainer" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="MouseSensSlider" type="HSlider" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid/MouseSensBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.1
+max_value = 3.0
+step = 0.05
+value = 1.0
+
+[node name="MouseSensValueLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid/MouseSensBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "100%"
+horizontal_alignment = 2
+
+[node name="StickSensLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Controller Look Sensitivity"
+
+[node name="StickSensBox" type="HBoxContainer" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="StickSensSlider" type="HSlider" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid/StickSensBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.1
+max_value = 3.0
+step = 0.05
+value = 1.0
+
+[node name="StickSensValueLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid/StickSensBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "100%"
+horizontal_alignment = 2
+
+[node name="InvertLookLabel" type="Label" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Invert Look Y-Axis"
+
+[node name="InvertLookCheckbox" type="CheckButton" parent="CenterContainer/OptionsPanel/OptionsVBox/SettingsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+focus_mode = 2
+
+[node name="KeybindingsButton" type="Button" parent="CenterContainer/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+focus_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.25, 0.5, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "KEYBINDINGS"
+
 [node name="Spacer2" type="Control" parent="CenterContainer/OptionsPanel/OptionsVBox"]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
 [node name="BackButton" type="Button" parent="CenterContainer/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 56)
 layout_mode = 2
-focus_mode = 0
+focus_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.95, 0.95, 0.95, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -259,3 +355,8 @@ theme_override_colors/font_outline_color = Color(0.35, 0.2, 0.05, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 24
 text = "BACK"
+
+[node name="KeybindingsPanel" parent="CenterContainer" instance=ExtResource("2_keybindings")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

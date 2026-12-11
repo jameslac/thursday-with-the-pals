@@ -10,30 +10,44 @@ extends Control
 @onready var quit_button: Button = %QuitButton
 
 @onready var back_button: Button = %BackButton
+@onready var keybindings_button: Button = %KeybindingsButton
+@onready var keybindings_panel: KeybindingsPanel = %KeybindingsPanel
 @onready var fullscreen_checkbox: CheckButton = %FullscreenCheckbox
 @onready var volume_slider: HSlider = %VolumeSlider
 @onready var volume_value_label: Label = %VolumeValueLabel
+@onready var mouse_sens_slider: HSlider = %MouseSensSlider
+@onready var mouse_sens_value_label: Label = %MouseSensValueLabel
+@onready var stick_sens_slider: HSlider = %StickSensSlider
+@onready var stick_sens_value_label: Label = %StickSensValueLabel
+@onready var invert_look_checkbox: CheckButton = %InvertLookCheckbox
 
 var _time: float = 0.0
 var _confetti_items: Array[Dictionary] = []
 
 func _ready() -> void:
+	# Apply the player's saved keybindings before anything reads input
+	InputBindings.ensure_loaded()
+
 	# Hide options panel initially
 	main_menu.visible = true
 	options_panel.visible = false
+	keybindings_panel.visible = false
 
 	# Apply custom vibrant party styles to buttons & sliders
 	_style_party_button(play_button, Color(0.18, 0.82, 0.45), Color(0.09, 0.52, 0.26))
 	_style_party_button(options_button, Color(0.22, 0.62, 0.96), Color(0.11, 0.38, 0.68))
 	_style_party_button(quit_button, Color(0.95, 0.30, 0.42), Color(0.65, 0.14, 0.24))
 	_style_party_button(back_button, Color(0.96, 0.60, 0.18), Color(0.68, 0.36, 0.06))
+	_style_party_button(keybindings_button, Color(0.22, 0.62, 0.96), Color(0.11, 0.38, 0.68))
 	_style_slider(volume_slider)
+	_style_slider(mouse_sens_slider)
+	_style_slider(stick_sens_slider)
 
 	# Spawn floating background party shapes
 	_spawn_floating_shapes()
 
 	# Setup interactive hover/press juice on all buttons
-	for btn in [play_button, options_button, quit_button, back_button]:
+	for btn in [play_button, options_button, quit_button, back_button, keybindings_button]:
 		_setup_button_juice(btn)
 
 	# Connect main menu buttons
@@ -43,8 +57,13 @@ func _ready() -> void:
 
 	# Connect options menu inputs
 	back_button.pressed.connect(_on_back_pressed)
+	keybindings_button.pressed.connect(_on_keybindings_pressed)
+	keybindings_panel.back_requested.connect(_on_keybindings_back_requested)
 	fullscreen_checkbox.toggled.connect(_on_fullscreen_toggled)
 	volume_slider.value_changed.connect(_on_volume_changed)
+	mouse_sens_slider.value_changed.connect(_on_mouse_sens_changed)
+	stick_sens_slider.value_changed.connect(_on_stick_sens_changed)
+	invert_look_checkbox.toggled.connect(_on_invert_look_toggled)
 
 	# Set initial fullscreen checkbox state
 	var current_mode = DisplayServer.window_get_mode()
@@ -59,6 +78,14 @@ func _ready() -> void:
 		var db_val = AudioServer.get_bus_volume_db(bus_index)
 		volume_slider.value = db_to_linear(db_val)
 	_update_volume_label(volume_slider.value)
+	_sync_look_settings_ui()
+	play_button.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if options_panel.visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_back_pressed()
 
 
 func _process(delta: float) -> void:
@@ -102,6 +129,11 @@ func _style_party_button(btn: Button, base_color: Color, border_color: Color) ->
 	hover.bg_color = base_color.lightened(0.14)
 	hover.border_color = border_color.lightened(0.1)
 
+	var focus := hover.duplicate() as StyleBoxFlat
+	focus.border_color = Color(1.0, 0.95, 0.45, 1.0)
+	focus.set_border_width_all(4)
+	focus.border_width_bottom = 8
+
 	var pressed := normal.duplicate() as StyleBoxFlat
 	pressed.bg_color = base_color.darkened(0.1)
 	pressed.border_width_bottom = 4
@@ -110,7 +142,7 @@ func _style_party_button(btn: Button, base_color: Color, border_color: Color) ->
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", hover)
 	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_stylebox_override("focus", hover)
+	btn.add_theme_stylebox_override("focus", focus)
 
 
 func _style_slider(slider: HSlider) -> void:
@@ -132,18 +164,20 @@ func _style_slider(slider: HSlider) -> void:
 
 
 func _setup_button_juice(btn: Button) -> void:
-	btn.mouse_entered.connect(func() -> void:
+	var on_highlight := func() -> void:
 		btn.pivot_offset = btn.size * 0.5
 		var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 		tw.tween_property(btn, "scale", Vector2(1.07, 1.07), 0.16)
 		tw.parallel().tween_property(btn, "rotation", deg_to_rad(randf_range(-2.0, 2.0)), 0.16)
-	)
-	btn.mouse_exited.connect(func() -> void:
+	var on_unhighlight := func() -> void:
 		btn.pivot_offset = btn.size * 0.5
 		var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 		tw.tween_property(btn, "scale", Vector2.ONE, 0.16)
 		tw.parallel().tween_property(btn, "rotation", 0.0, 0.16)
-	)
+	btn.mouse_entered.connect(on_highlight)
+	btn.mouse_exited.connect(on_unhighlight)
+	btn.focus_entered.connect(on_highlight)
+	btn.focus_exited.connect(on_unhighlight)
 	btn.button_down.connect(func() -> void:
 		btn.pivot_offset = btn.size * 0.5
 		var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -214,7 +248,9 @@ func _on_play_pressed() -> void:
 
 
 func _on_options_pressed() -> void:
+	_sync_look_settings_ui()
 	_switch_panel(main_menu, options_panel)
+	fullscreen_checkbox.grab_focus()
 
 
 func _on_quit_pressed() -> void:
@@ -224,6 +260,45 @@ func _on_quit_pressed() -> void:
 
 func _on_back_pressed() -> void:
 	_switch_panel(options_panel, main_menu)
+	options_button.grab_focus()
+
+
+func _on_keybindings_pressed() -> void:
+	_switch_panel(options_panel, keybindings_panel)
+	keybindings_panel.grab_initial_focus()
+
+
+func _on_keybindings_back_requested() -> void:
+	_sync_look_settings_ui()
+	_switch_panel(keybindings_panel, options_panel)
+	keybindings_button.grab_focus()
+
+
+func _sync_look_settings_ui() -> void:
+	mouse_sens_slider.set_value_no_signal(InputBindings.mouse_sensitivity)
+	stick_sens_slider.set_value_no_signal(InputBindings.stick_sensitivity)
+	invert_look_checkbox.set_pressed_no_signal(InputBindings.invert_look_y)
+	_update_sens_label(mouse_sens_value_label, InputBindings.mouse_sensitivity)
+	_update_sens_label(stick_sens_value_label, InputBindings.stick_sensitivity)
+
+
+func _on_mouse_sens_changed(value: float) -> void:
+	InputBindings.set_look_settings(value, InputBindings.stick_sensitivity, InputBindings.invert_look_y)
+	_update_sens_label(mouse_sens_value_label, InputBindings.mouse_sensitivity)
+
+
+func _on_stick_sens_changed(value: float) -> void:
+	InputBindings.set_look_settings(InputBindings.mouse_sensitivity, value, InputBindings.invert_look_y)
+	_update_sens_label(stick_sens_value_label, InputBindings.stick_sensitivity)
+
+
+func _on_invert_look_toggled(toggled_on: bool) -> void:
+	InputBindings.set_look_settings(InputBindings.mouse_sensitivity, InputBindings.stick_sensitivity, toggled_on)
+
+
+func _update_sens_label(label: Label, value: float) -> void:
+	if is_instance_valid(label):
+		label.text = "%d%%" % int(round(value * 100.0))
 
 
 func _on_fullscreen_toggled(is_fullscreen: bool) -> void:

@@ -85,8 +85,10 @@ In the Godot Inspector:
 * **`controls`**: Add entries to the structured `controls` list:
   * Click **Add Element** -> **New MinigameControl**.
   * Set **`keybinding`**: The button to press (e.g. `"Space / A"`, `"Left Stick"`).
-  * Set **`input_action`**: (Optional) InputMap action name (e.g. `&"jump"`) for dynamic controller/keyboard lookup.
+  * Set **`input_action`**: (Recommended) One of the shared virtual-controller actions from [`InputBindings`](../core/input_bindings.gd): `&"move_up"`/`down`/`left`/`right`, `&"look_*"`, `&"action_1"`..`&"action_8"`, or `&"pause"`. The pre-game screen then shows the player's *current* (possibly remapped) keyboard/controller buttons automatically.
   * Set **`description`**: What it does (e.g. `"Jump"`, `"Steer"`).
+  * Example: `input_action = &"action_1"`, `description = "Jump"`; `input_action = &"action_3"`, `description = "Punch"`.
+  * Don't add new global InputMap actions for your game — map your mechanics onto `action_1`..`action_8` so every game shares one Keybindings screen. For camera look (first- or third-person), use `InputBindings.get_mouse_look_delta(event)` in `_unhandled_input` and `InputBindings.get_stick_look_delta(delta)` in `_process(delta)` so the player's Mouse/Controller Look Sensitivity and Invert Look Y-Axis settings apply automatically.
 * **`controls_hint`**: Quick text fallback (e.g. `"A: Jump | B: Dash"`).
 * **`time_limit_seconds`**: Duration in seconds (`0.0` for untimed survival until last pal standing).
 * **`main_scene_path`**: Path to your minigame's entry `.tscn` file.
