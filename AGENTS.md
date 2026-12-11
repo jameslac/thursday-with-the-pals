@@ -11,6 +11,7 @@ This file is automatically loaded by AI agents working in this workspace (`thurs
 - **Keep `AGENTS.md` & `README.md` Updated**: Whenever architectural decisions or folder structures evolve, update `AGENTS.md` and the relevant `README.md` files immediately.
 - **Pair New Architecture with CI Validation**: Whenever we introduce or evolve an architectural system, folder boundary, or contract, proactively ask whether we should add an automated GitHub Actions validation check alongside it.
 - **Commit & Push Changes Proactively**: You have permission to `git commit` and `git push` changes directly after completing tasks without waiting to be asked.
+- **Keep PR Descriptions Realigned with Latest Logic**: Whenever you update logic or push new commits to an open PR branch, always update the PR description (`gh pr edit --body ...`) so it reflects the **current cumulative changes** on the branch rather than leaving stale first-pass notes or superseded assumptions.
 
 ## 2. Folder Structure & Dependency Flow
 
@@ -42,9 +43,9 @@ We use a **Hybrid Modular Architecture** where minigames are self-contained fold
     2. `core/` and `shared/` never reference `res://minigames/`, and no minigame references another minigame's folder.
     3. Every folder under `res://minigames/<game_name>/` has a valid `minigame.tres` with a unique `id` and valid `main_scene_path`.
     4. Every action in `InputBindings.PROJECT_ACTIONS` has default bindings in `project.godot` `[input]`.
-  - **Holistic AI PR Reviewer (`ai-review.yml` + `.github/scripts/ai_pr_reviewer.py`)**:
+  - **Holistic AI PR Reviewer (`ai-review.yml` via `jameslac/github-workflows`)**:
     - Runs on every non-draft PR opened, updated, or marked ready for review (`opened`, `synchronize`, `reopened`, `ready_for_review` when `draft == false`).
-    - Scans the full repo context + PR diff, posts a holistic impact summary and inline line-level comments, and displays a **Repo Context Meter** that warns when the codebase reaches 75% of the single-pass budget.
+    - Scans the full repo context + PR diff, auto-syncs the PR description to the latest diff, posts a holistic impact summary and inline line-level comments, and displays a **Repo Context Meter** that warns when the codebase reaches 75% of the single-pass budget.
 - **Addons Policy (`res://addons/`)**:
   - **Shared Team Addons** (e.g., gameplay libraries, camera/input tools, test frameworks): Committed directly into `res://addons/<addon_name>/` AND enabled in `project.godot` so teammates get them automatically via `git pull`.
   - **Local AI Tooling (`addons/godot_ai/`)**: Ignored in `.gitignore` so teammates aren't forced onto the same AI plugin version. Avoid committing `addons/godot_ai` references in `project.godot`.
