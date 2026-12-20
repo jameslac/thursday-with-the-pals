@@ -11,5 +11,6 @@ permissions:
 
 jobs:
   audit:
-    uses: jameslac/github-workflows/.github/workflows/ai-daily-audit.yml@main
+    uses: jameslac/github-workflows/.github/workflows/ai-daily-audit.yml@5aa1a38ac157185ba6cf8f43619098ed3bdf0a3c # main
+    # Upstream workflow_call does not declare explicit `secrets:` yet, so `inherit` is required until updated there.
     secrets: inherit

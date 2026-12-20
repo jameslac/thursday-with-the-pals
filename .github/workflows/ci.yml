@@ -6,16 +6,24 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate-architecture:
     name: Architecture & Repo Hygiene
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
@@ -117,6 +125,13 @@ jobs:
 
           core_dir = Path("core")
           required_files = {
+              "minigame_base.gd": [
+                  "class_name MinigameBase",
+                  "signal minigame_finished",
+                  "func initialize_minigame",
+                  "func start_minigame",
+                  "func finish_minigame",
+              ],
               "minigame_data.gd": [
                   "class_name MinigameData",
                   "enum Category",
@@ -288,3 +303,51 @@ jobs:
 
           print(f"OK: Validated {len(seen_ids)} minigame(s).")
           EOF
+
+  godot-validation:
+    name: Godot Headless Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GODOT_VERSION: "4.7.2-stable"
+      GODOT_LINUX_X86_64_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Cache Godot binary
+        id: godot-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.local/opt/godot/4.7.2-stable
+          key: godot-linux-x86_64-4.7.2-stable
+
+      - name: Install Godot (verified SHA-512)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          BIN_NAME="Godot_v${GODOT_VERSION}_linux.x86_64"
+          ZIP_NAME="${BIN_NAME}.zip"
+          URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${ZIP_NAME}"
+          INSTALL_DIR="$HOME/.local/opt/godot/${GODOT_VERSION}"
+          mkdir -p "$INSTALL_DIR"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          curl -fsSL "$URL" -o "$TMP_DIR/$ZIP_NAME"
+          echo "${GODOT_LINUX_X86_64_SHA512}  $TMP_DIR/$ZIP_NAME" | sha512sum -c -
+          unzip -qo "$TMP_DIR/$ZIP_NAME" -d "$TMP_DIR"
+          cp "$TMP_DIR/$BIN_NAME" "$INSTALL_DIR/$BIN_NAME"
+          chmod +x "$INSTALL_DIR/$BIN_NAME"
+
+      - name: Import project and validate GDScript files
+        run: |
+          set -euo pipefail
+          GODOT_BIN="$HOME/.local/opt/godot/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64"
+          "$GODOT_BIN" --headless --path . --import
+
+          while IFS= read -r script; do
+            echo "Checking ${script}"
+            "$GODOT_BIN" --headless --path . --check-only --script "$script"
+          done < <(find core shared ui minigames -name '*.gd' 2>/dev/null | sort)
+
+          "$GODOT_BIN" --headless --path . --quit

@@ -1,0 +1,7 @@
+# Core framework, CI workflows, and project configuration require maintainer review.
+/.github/ @jameslac
+/.agents/ @jameslac
+/core/ @jameslac
+/project.godot @jameslac
+/AGENTS.md @jameslac
+/SECURITY.md @jameslac

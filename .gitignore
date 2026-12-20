@@ -17,8 +17,23 @@ export_credentials.cfg
 data_*/
 mono_crash.*.json
 
-# macOS
+# macOS & Windows OS metadata
 .DS_Store
+Thumbs.db
+Desktop.ini
+
+# Build outputs, logs, and temporary files
+builds/
+*.log
+*.tmp
+
+# Local environment / secrets
+.env
+.env.*
+
+# Editor / IDE settings
+.vscode/
+.idea/
 
 # Local AI / Editor Tooling (each teammate sets up their own)
 addons/godot_ai/
