@@ -88,12 +88,16 @@ We **do not** commit `addons/godot_ai/` or `godot-ai-LICENSE.txt` to Git (they a
 
 ---
 
-## Automated PR Checks & Holistic AI Reviewer
+## Automated Checks & Workflows
 
-Every Pull Request automatically runs two GitHub Actions workflows:
-1. **[`ci.yml`](./.github/workflows/ci.yml)**: Verifies modular folder boundaries (`core/`, `shared/`, `minigames/`), `minigame.tres` contracts, and `project.godot` cleanliness.
-2. **[`ai-review.yml`](./.github/workflows/ai-review.yml)** (powered by [`.github/scripts/ai_pr_reviewer.py`](./.github/scripts/ai_pr_reviewer.py)):
-   * Skips Draft PRs while work is in progress, and automatically runs when a PR is opened as ready, switched from **Draft -> Ready for review**, or pushed to while ready for review.
-   * Scans the entire repository alongside the PR diff.
-   * Posts a holistic review summary, inline code comments, and a **Repo Context Meter** that alerts us when the repo nears 75% of the single-pass token/line budget.
-   * **Enabling the AI Reviewer**: Add `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY` under **GitHub Repository Settings -> Secrets and variables -> Actions**.
+This repository runs three GitHub Actions workflows:
+1. **[`ci.yml`](./.github/workflows/ci.yml)**: Runs on every push and Pull Request to `main`. Verifies modular folder boundaries (`core/`, `shared/`, `minigames/`), core framework contracts, shared input action definitions, `minigame.tres` metadata, `project.godot` cleanliness, and headless Godot `4.7.2-stable` project import + GDScript syntax validation.
+2. **[`ai-daily-audit.yml`](./.github/workflows/ai-daily-audit.yml)**: Runs on a daily schedule (and manual dispatch) via `jameslac/github-workflows` to audit the repository and file labeled GitHub issues for bugs or regressions.
+3. **[`pr-merged-sync.yml`](./.github/workflows/pr-merged-sync.yml)**: Runs when a same-repo Pull Request merges to close linked issues, clean up workflow labels, and move linked Trello cards to `Done`.
+
+---
+
+## Contributing & Security
+
+* Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) for local setup (Godot `4.7.2-stable`), branch/PR workflow, and contribution guidelines.
+* See [`SECURITY.md`](./SECURITY.md) for reporting security issues privately.
